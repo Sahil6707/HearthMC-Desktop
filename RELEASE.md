@@ -1,13 +1,11 @@
-**Windows x64 preview • Terminal startup**
+**Windows x64 • Native desktop preview**
 
-Use **Hearth.exe** under Assets. Check its SHA-256 against SHA256SUMS.txt. Close previous versions first. Existing profiles stay in place.
+Download **Hearth.exe** from Assets. This preview is unsigned. Verify it against SHA256SUMS.txt. Close older builds before launching.
 
-* Launching Hearth opens a console menu. No browser opens and no dashboard listens unless you explicitly select W and visit its address.
-* Choose **N** to create a world, **E** to edit, **S** to save, and **R** to review the EULA and start. Enter **stop** to shut down.
-* New worlds default to 3 GiB maximum Java heap, 4 players, view 6 and simulation 4. Saved profiles retain their settings.
-* Hosting waits for AC power if Windows reports battery operation. The free RAM check reserves 2 GiB beyond the selected heap. This is a startup check, not a hard system memory limit.
-* The optional dashboard skips idle and hidden-tab polling. Its log history and request overlap are limited.
+1. Choose your world settings and click **Start server**. Read the [Minecraft EULA](https://www.minecraft.net/eula) before accepting it.
+2. Hearth saves server settings locally. Use **Save settings** if you want to finish later. **Open storage** shows your files.
+3. When **Online**, open **Connection & logs** for LAN addresses. Click **Stop safely** before exiting.
 
-A display timeout was reported during setup on v0.1.0. The cause is unknown. This release reduces startup work and does not repair a graphics driver. If your system experienced a freeze, do not try to reproduce it.
+The native app replaces the terminal and browser dashboard. Existing profiles stay in place. Power and memory checks still apply. The Windows tests cover profile persistence and simulated start and stop. Real gameplay, laptop graphics stability and cross-play remain unverified.
 
-[Setup and backup guide](https://github.com/Sahil6707/HearthMC-Desktop#readme) • Unsigned preview. Real gameplay and mobile cross-play remain unverified.
+[Full guide](https://github.com/Sahil6707/HearthMC-Desktop#readme)

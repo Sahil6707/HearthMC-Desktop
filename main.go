@@ -3,13 +3,9 @@ package main
 import (
 	"archive/zip"
 	"bufio"
-	"crypto/rand"
-	_ "embed"
 	"encoding/json"
 	"fmt"
 	"io"
-	"net"
-	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -19,9 +15,6 @@ import (
 	"sync"
 	"time"
 )
-
-//go:embed index.html
-var page string
 
 type Config struct {
 	Name, Seed, Mode, Difficulty, Terrain, Motd                          string
@@ -34,6 +27,7 @@ var state = "Stopped"
 var mu sync.Mutex
 var console io.WriteCloser
 var lines = []string{}
+var result string
 
 func exists(p string) bool { _, e := os.Stat(p); return e == nil }
 func say(s string)         { mu.Lock(); defer mu.Unlock(); logline(s) }
@@ -151,23 +145,37 @@ func backup(dir string) error {
 	say("Saved " + p)
 	return nil
 }
-func run(c Config) error {
+
+var serverCommand = exec.Command
+var readyCheck = preflight
+var prepareServer = func(c Config) (string, error) {
 	dir := dirFor(c)
 	j, e := java()
 	if e != nil {
-		return e
+		return "", e
 	}
 	if e = install(dir, c); e != nil {
+		return "", e
+	}
+	return j, nil
+}
+
+func run(c Config) error {
+	dir := dirFor(c)
+	j, e := prepareServer(c)
+	if e != nil {
 		return e
 	}
+
 	if e = write(filepath.Join(dir, "server.properties"), []byte(c.properties())); e != nil {
 		return e
 	}
 	if e = write(filepath.Join(dir, "eula.txt"), []byte("eula=true\n")); e != nil {
 		return e
 	}
-	cmd := exec.Command(j, "-Xms512M", fmt.Sprintf("-Xmx%dG", c.Ram), "-XX:+UseG1GC", "-XX:ActiveProcessorCount=3", "-Djava.awt.headless=true", "-jar", "paper.jar", "--nogui")
+	cmd := serverCommand(j, "-Xms512M", fmt.Sprintf("-Xmx%dG", c.Ram), "-XX:+UseG1GC", "-XX:ActiveProcessorCount=3", "-Djava.awt.headless=true", "-jar", "paper.jar", "--nogui")
 	cmd.Dir = dir
+	hideChild(cmd)
 	in, e := cmd.StdinPipe()
 	if e != nil {
 		return e
@@ -177,7 +185,7 @@ func run(c Config) error {
 		return e
 	}
 	cmd.Stderr = cmd.Stdout
-	if e = preflight(c); e != nil {
+	if e = readyCheck(c); e != nil {
 		return e
 	}
 	if e = cmd.Start(); e != nil {
@@ -213,7 +221,14 @@ func start(c Config, action string) {
 	mu.Lock()
 	defer mu.Unlock()
 	if e != nil {
-		logline("Error: " + e.Error())
+		result = "Error: " + e.Error()
+		logline(result)
+	}
+	if e == nil {
+		result = "Server stopped. Settings saved."
+		if action == "backup" {
+			result = "Backup saved in your Hearth folder."
+		}
 	}
 	logline("Stopped.")
 	state = "Stopped"
@@ -232,10 +247,7 @@ func handle(q Request) error {
 	if q.Action == "folder" {
 		return exec.Command("explorer.exe", root).Start()
 	}
-	if q.Action == "quit" && state == "Stopped" {
-		go func() { time.Sleep(time.Second); os.Exit(0) }()
-		return nil
-	}
+
 	if q.Action == "stop" || q.Action == "command" {
 		if console == nil || state == "Stopping" {
 			return fmt.Errorf("server not ready")
@@ -262,6 +274,7 @@ func handle(q Request) error {
 	d := dirFor(c)
 	p := filepath.Join(d, "profile.json")
 	if q.Action == "backup" && exists(p) {
+		result = ""
 		state = "Backing up"
 		active = c.Name
 		go start(c, q.Action)
@@ -274,7 +287,7 @@ func handle(q Request) error {
 		return fmt.Errorf("review the EULA and offline warning")
 	}
 	if q.Action == "start" {
-		if e := preflight(c); e != nil {
+		if e := readyCheck(c); e != nil {
 			return e
 		}
 	}
@@ -300,6 +313,7 @@ func handle(q Request) error {
 	}
 	if q.Action == "start" {
 		active = c.Name
+		result = ""
 		state = "Preparing"
 		lines = []string{"Checking server files …"}
 		go start(c, q.Action)
@@ -309,69 +323,19 @@ func handle(q Request) error {
 func main() {
 	base, e := os.UserConfigDir()
 	if e != nil {
-		panic(e)
+		startupError(e)
+		return
 	}
 	root = filepath.Join(base, "HearthMC")
 	if e = os.MkdirAll(root, 0700); e != nil {
-		panic(e)
+		startupError(e)
+		return
 	}
-	unlock, err := lockManager()
-	if err != nil {
-		fmt.Println(err)
-		bufio.NewScanner(os.Stdin).Scan()
+	unlock, e := lockManager()
+	if e != nil {
+		startupError(e)
 		return
 	}
 	defer unlock()
-	if !menu(os.Stdin, os.Stdout) {
-		return
-	}
-	l, e := net.Listen("tcp4", "127.0.0.1:43859")
-	url := "http://127.0.0.1:43859/"
-	if e != nil {
-		fmt.Println("Hearth may already be running.", url)
-		return
-	}
-	token := rand.Text()
-	ips := lanIPs()
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("X-Frame-Options", "DENY")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'")
-		if r.Host != l.Addr().String() {
-			http.Error(w, "Invalid host", 403)
-			return
-		}
-		if r.URL.Path == "/" && r.Method == "GET" {
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			io.WriteString(w, strings.ReplaceAll(page, "__TOKEN__", token))
-			return
-		}
-		if r.Method != "POST" || r.Header.Get("X-Hearth") != token || r.Header.Get("Origin") != strings.TrimSuffix(url, "/") {
-			http.Error(w, "Forbidden", 403)
-			return
-		}
-		var q Request
-		if json.NewDecoder(io.LimitReader(r.Body, 8192)).Decode(&q) != nil {
-			http.Error(w, "Invalid request", 400)
-			return
-		}
-		mu.Lock()
-		if q.Action != "status" && q.Action != "poll" {
-			if err := handle(q); err != nil {
-				mu.Unlock()
-				http.Error(w, err.Error(), 400)
-				return
-			}
-		}
-		snapshot := map[string]any{"state": state, "active": active, "logs": append([]string{}, lines...), "ips": ips}
-		if q.Action != "poll" {
-			snapshot["profiles"] = profiles()
-		}
-		mu.Unlock()
-		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(snapshot)
-	})
-	fmt.Println("Optional dashboard: open this URL manually. Keep this window open.", url)
-	server := &http.Server{ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second}
-	fmt.Println(server.Serve(l))
+	desktop()
 }

@@ -18,8 +18,8 @@ jobs:
         with:
           go-version: '1.25.x'
           cache: false
-      - run: go build -trimpath -buildvcs=false -ldflags="-s -w" -o Hearth.exe .
-      - name: Test Windows APIs and launch the packaged terminal without starting Java
+      - run: go build -trimpath -buildvcs=false -ldflags="-s -w -H=windowsgui" -o Hearth.exe .
+      - name: Test native GUI, profile persistence and simulated server lifecycle
         shell: pwsh
         run: |
           $env:HEARTH_TEST_EXE = (Resolve-Path .\Hearth.exe).Path
