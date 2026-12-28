@@ -16,7 +16,7 @@ import (
 
 func TestWindowsAPIs(t *testing.T) {
 	root = t.TempDir()
-	_, avail, e := windowsStatus()
+	avail, e := availableRAM()
 	if e != nil || avail == 0 {
 		t.Fatalf("memory %d, error %v", avail, e)
 	}
@@ -45,6 +45,9 @@ func TestStubProcess(t *testing.T) {
 	fmt.Println("Done (1.0s)! For help, type help")
 	sc := bufio.NewScanner(os.Stdin)
 	for sc.Scan() {
+		if strings.HasPrefix(sc.Text(), "minecraft:execute ") {
+			fmt.Println("Stub received " + sc.Text())
+		}
 		if sc.Text() == "stop" {
 			fmt.Println("Saving chunks")
 			return
@@ -140,10 +143,13 @@ func TestWindowsPreview(t *testing.T) {
 		if phase == 0 {
 			fill(nameID, "Alpine")
 			fill(seedID, "13579")
+			click(keepID)
+			click(offlineID)
 			if read(startID) != "Start server" || read(saveID) != "Save settings" {
 				t.Fatal("missing action captions")
 			}
 			verifyButtons(t, window, "Hearth-preview.png", newID, tabWorld, tabOptions, tabLive, startID, saveID, stopID, backupID, folderID)
+			click(offlineID)
 			click(tabLive)
 			verifyButtons(t, window, "", sendID, copyID)
 			click(tabWorld)
@@ -164,6 +170,7 @@ func TestWindowsPreview(t *testing.T) {
 			})
 			click(newID)
 			fill(nameID, "Bay")
+			click(offlineID)
 			click(saveID)
 			if len(profiles()) != 2 {
 				t.Fatal("expected two saved profiles")
@@ -172,12 +179,12 @@ func TestWindowsPreview(t *testing.T) {
 				t.Fatal("unexpected Java installation")
 			}
 		} else if phase == 1 {
-			if read(nameID) != "Bay" {
+			if read(nameID) != "Bay" || call("SendMessageW", child(offlineID), 0xf0, 0, 0) != 1 || call("SendMessageW", child(keepID), 0xf0, 0, 0) != 0 {
 				t.Fatal("last profile not restored")
 			}
 			call("SendMessageW", child(listID), 0x186, 0, 0)
 			call("SendMessageW", window, 0x111, uintptr(listID|1<<16), child(listID))
-			if read(nameID) != "Alpine" || read(seedID) != "13579" || read(ramID) != "4" {
+			if call("SendMessageW", child(keepID), 0xf0, 0, 0) != 1 || read(nameID) != "Alpine" || read(seedID) != "13579" || read(ramID) != "4" {
 				t.Fatal("saved details missing")
 			}
 			click(saveID)
@@ -185,6 +192,7 @@ func TestWindowsPreview(t *testing.T) {
 			fill(playersID, "7")
 			click(startID)
 			waitUntil(t, "stub did not start", func() bool { return strings.Contains(read(logID), "Done (") })
+			waitUntil(t, "missing inventory commands", func() bool { return strings.Count(read(logID), "Stub received minecraft:execute") == 3 })
 			if profiles()[0].Players != 7 {
 				t.Fatal("Start failed to persist settings")
 			}

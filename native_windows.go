@@ -195,7 +195,7 @@ func desktop() {
 	pin.Pin(&r)
 	call("AdjustWindowRect", ptr(&r), style, 0)
 	width, height := uintptr(r.R-r.L), uintptr(r.B-r.T)
-	title := u("Hearth  0.2.1  •  Minecraft Server Manager")
+	title := u("Hearth  0.3.0  •  Minecraft Server Manager")
 	win = call("CreateWindowExW", 0, ptr(cls), ptr(title), style, 0x80000000, 0, width, height, 0, 0, instance, 0)
 	runtime.KeepAlive(cls)
 	runtime.KeepAlive(title)

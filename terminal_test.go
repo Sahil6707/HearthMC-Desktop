@@ -11,11 +11,10 @@ func TestResources(t *testing.T) {
 		t.Fatal("light defaults")
 	}
 	for _, tc := range []struct {
-		battery bool
-		free    uint64
-		ok      bool
-	}{{true, 16 << 30, false}, {false, (5 << 30) - 1, false}, {false, 5 << 30, true}, {false, 8 << 30, true}} {
-		if (resources(c, tc.battery, tc.free) == nil) != tc.ok {
+		free uint64
+		ok   bool
+	}{{(5 << 30) - 1, false}, {5 << 30, true}, {8 << 30, true}} {
+		if (resources(c, tc.free) == nil) != tc.ok {
 			t.Errorf("unexpected check %+v", tc)
 		}
 	}

@@ -1,11 +1,9 @@
-**Hearth v0.2.1 • Windows x64 button fix**
+**Hearth 0.3.0 · Windows x64 preview**
 
-Replace v0.2.0 with **Hearth.exe** from Assets. Check SHA256SUMS.txt before opening the unsigned preview. Close the old app first. Your saved servers remain in %APPDATA%\\HearthMC.
+Close the old app and replace Hearth.exe. Existing server profiles remain in place. This preview is unsigned. Compare the download with SHA256SUMS.txt.
 
-- Standard Windows buttons replace the broken custom drawing code. New server, all three tabs, backup, storage, Save settings, Stop safely and Start server have visible labels.
-- The release test now checks button pixels, saving, backup and reopening settings. It exercises start and stop through a simulated server.
-- A separate Windows test downloads Java and the managed files and checks that Paper reaches its license prompt. No multiplayer session was tested.
+* **Keep inventory on death** is saved per server. When Paper finishes loading, Hearth sends the selected on/off rule to the Overworld, Nether and End. Unchecked is off, including for profiles from older versions. If you previously turned this rule on manually, check the box before starting.
+* **TLauncher / Offline Java** is available on new and existing worlds. Offline names are unverified and can be impersonated. Use only on an isolated trusted LAN. Back up before switching modes because Java player IDs change and inventory and permissions can appear missing.
+* The battery check is gone. Hearth still checks available memory and prevents duplicate launches.
 
-Pick your settings and click **Start server**. Leave Offline Java off outside an isolated trusted LAN. If startup fails, check **Connection & logs** for the error.
-
-[Setup guide](https://github.com/Sahil6707/HearthMC-Desktop#readme)
+Stop the server before editing. Click **Start server** to save and apply your settings. See **Connection & logs** for Paper responses. Windows tests cover saved profiles and three commands sent to a simulated server. In-game deaths and multiplayer sessions have not been tested.

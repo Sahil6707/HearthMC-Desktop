@@ -5,10 +5,7 @@ import (
 	"net"
 )
 
-func resources(c Config, battery bool, available uint64) error {
-	if battery {
-		return fmt.Errorf("running on battery. Plug in before starting the server. You can still edit and save settings")
-	}
+func resources(c Config, available uint64) error {
 	minimum := uint64(c.Ram+2) << 30
 	if available < minimum {
 		return fmt.Errorf("only %.1f GiB available. Free up RAM or reduce heap. Need %d GiB available including a 2 GiB reserve", float64(available)/(1<<30), c.Ram+2)

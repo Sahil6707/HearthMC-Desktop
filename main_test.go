@@ -77,3 +77,43 @@ func TestArtifacts(t *testing.T) {
 		t.Fatal(e)
 	}
 }
+
+func TestInventory(t *testing.T) {
+	for _, s := range []string{"true", "false"} {
+		var got strings.Builder
+		if err := applyInventory(&got, s == "true"); err != nil {
+			t.Fatal(err)
+		}
+		commands := strings.Split(strings.TrimSpace(got.String()), "\n")
+		if len(commands) != 3 {
+			t.Fatal(commands)
+		}
+		for i, dim := range []string{"minecraft:overworld", "minecraft:the_nether", "minecraft:the_end"} {
+			if commands[i] != "minecraft:execute in "+dim+" run minecraft:gamerule minecraft:keep_inventory "+s {
+				t.Fatal(commands[i])
+			}
+		}
+	}
+}
+func TestChangeExistingWorld(t *testing.T) {
+	root = t.TempDir()
+	c := light("Home")
+	if e := handle(Request{Action: "save", New: true, Config: c}); e != nil {
+		t.Fatal(e)
+	}
+	d := filepath.Join(dirFor(c), "world")
+	os.MkdirAll(d, 0700)
+	os.WriteFile(filepath.Join(d, "level.dat"), []byte("fixture"), 0600)
+	c.KeepInventory = true
+	c.Offline = true
+	if e := handle(Request{Action: "save", Config: c}); e != nil {
+		t.Fatal(e)
+	}
+	if profiles()[0] != c || !strings.Contains(c.properties(), "online-mode=false") {
+		t.Fatal("settings missing")
+	}
+	b, _ := os.ReadFile(filepath.Join(d, "level.dat"))
+	if string(b) != "fixture" {
+		t.Fatal("modified world")
+	}
+}

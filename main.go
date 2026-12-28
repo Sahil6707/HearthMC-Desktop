@@ -17,6 +17,7 @@ import (
 )
 
 type Config struct {
+	KeepInventory                                                        bool
 	Name, Seed, Mode, Difficulty, Terrain, Motd                          string
 	Ram, Players, View, Sim, Port, Spawn                                 int
 	Mobile, Offline, Whitelist, Pvp, Hardcore, Structures, Flight, Force bool
@@ -160,6 +161,16 @@ var prepareServer = func(c Config) (string, error) {
 	return j, nil
 }
 
+// Paper stores game rules per dimension. Wait for Paper to finish loading
+// before sending the commands. Explicit false also reverses a previous true.
+func applyInventory(w io.Writer, on bool) error {
+	for _, dim := range []string{"overworld", "the_nether", "the_end"} {
+		if _, err := fmt.Fprintf(w, "minecraft:execute in minecraft:%s run minecraft:gamerule minecraft:keep_inventory %t\n", dim, on); err != nil {
+			return err
+		}
+	}
+	return nil
+}
 func run(c Config) error {
 	dir := dirFor(c)
 	j, e := prepareServer(c)
@@ -203,6 +214,11 @@ func run(c Config) error {
 		logline(s)
 		if state == "Starting" && strings.Contains(s, "Done (") && strings.Contains(s, "For help") {
 			state = "Online"
+			if err := applyInventory(in, c.KeepInventory); err != nil {
+				logline("Keep Inventory command failed: " + err.Error())
+			} else {
+				logline(fmt.Sprintf("Keep Inventory = %t requested for Overworld, Nether and End. Check the responses below.", c.KeepInventory))
+			}
 		}
 		mu.Unlock()
 	}
@@ -300,8 +316,8 @@ func handle(q Request) error {
 	if exists(filepath.Join(d, "world", "level.dat")) {
 		var old Config
 		b, e := os.ReadFile(p)
-		if e != nil || json.Unmarshal(b, &old) != nil || old.Seed != c.Seed || old.Terrain != c.Terrain || old.Structures != c.Structures || old.Offline != c.Offline {
-			return fmt.Errorf("seed, terrain, structures and account mode are fixed after generation")
+		if e != nil || json.Unmarshal(b, &old) != nil || old.Seed != c.Seed || old.Terrain != c.Terrain || old.Structures != c.Structures {
+			return fmt.Errorf("seed, terrain and structures are fixed after generation")
 		}
 	}
 	if e := os.MkdirAll(d, 0700); e != nil {

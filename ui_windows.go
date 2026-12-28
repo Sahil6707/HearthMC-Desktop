@@ -28,6 +28,7 @@ const (
 	mobileID
 	pvpID
 	whitelistID
+	keepID
 	offlineID
 	ramID
 	viewID
@@ -80,7 +81,7 @@ func buildUI() {
 	button(folderID, -1, 18, 477, 190, 36, "Open storage")
 	button(tabWorld, -1, 246, 78, 164, 35, "World settings")
 	button(tabOptions, -1, 417, 78, 171, 35, "Advanced")
-	button(tabLive, -1, 595, 78, 216, 35, "Connection & logs")
+	button(tabLive, -1, 595, 78, 216, 35, "Connection && logs")
 	field(nameID, 0, 246, 132, 267, "Server name")
 	field(seedID, 0, 536, 132, 275, "Seed (blank for random)")
 	field(modeID, 0, 246, 201, 267, "Game mode", "survival", "creative", "adventure", "spectator")
@@ -90,8 +91,8 @@ func buildUI() {
 	check(mobileID, 0, 246, 340, 280, "Mobile cross-play (Bedrock)")
 	check(pvpID, 0, 536, 340, 270, "Player combat")
 	check(whitelistID, 0, 246, 375, 280, "Allow listed players only")
-	check(offlineID, 0, 536, 375, 270, "Offline Java (trusted LAN only)")
-	label(0, 246, 412, 565, 40, 14, "Start saves your settings. Seed, world type, structures and account mode lock after generation.", muted, white)
+	check(offlineID, 0, 536, 375, 270, "TLauncher / Offline Java")
+	check(keepID, 0, 246, 410, 565, "Keep inventory on death (Overworld, Nether and End)")
 	field(ramID, 1, 246, 132, 171, "Max RAM (2–12 GiB)")
 	field(viewID, 1, 441, 132, 170, "View distance (3–24)")
 	field(simID, 1, 636, 132, 175, "Simulation (3–view)")
@@ -102,7 +103,7 @@ func buildUI() {
 	check(structuresID, 1, 536, 340, 270, "Generate structures")
 	check(flightID, 1, 246, 375, 270, "Allow flight")
 	check(forceID, 1, 536, 375, 270, "Force game mode on join")
-	label(1, 246, 412, 565, 38, 14, "For a 16 GB laptop, start with 3 GiB, view 6 and simulation 4. Plug in before hosting.", muted, white)
+	label(1, 246, 412, 565, 38, 14, "For a 16 GB laptop, start with 3 GiB, view 6 and simulation 4.", muted, white)
 	label(2, 246, 127, 370, 21, -14, "Join addresses  /  same private network", muted, white)
 	control(addrID, "EDIT", "", 0x210844, 246, 151, 438, 64, 15, 2)
 	button(copyID, 2, 696, 152, 115, 36, "Copy LAN")
@@ -196,7 +197,7 @@ func loadProfile(c Config, isNew bool) {
 			}
 		}
 	}
-	for id, b := range map[int]bool{mobileID: c.Mobile, whitelistID: c.Whitelist, pvpID: c.Pvp, offlineID: c.Offline, hardcoreID: c.Hardcore, structuresID: c.Structures, flightID: c.Flight, forceID: c.Force} {
+	for id, b := range map[int]bool{mobileID: c.Mobile, whitelistID: c.Whitelist, pvpID: c.Pvp, offlineID: c.Offline, keepID: c.KeepInventory, hardcoreID: c.Hardcore, structuresID: c.Structures, flightID: c.Flight, forceID: c.Force} {
 		v := uintptr(0)
 		if b {
 			v = 1
@@ -234,7 +235,7 @@ func readProfile() (Config, error) {
 		}
 		*f.p = n
 	}
-	for id, p := range map[int]*bool{mobileID: &c.Mobile, whitelistID: &c.Whitelist, pvpID: &c.Pvp, offlineID: &c.Offline, hardcoreID: &c.Hardcore, structuresID: &c.Structures, flightID: &c.Flight, forceID: &c.Force} {
+	for id, p := range map[int]*bool{mobileID: &c.Mobile, whitelistID: &c.Whitelist, pvpID: &c.Pvp, offlineID: &c.Offline, keepID: &c.KeepInventory, hardcoreID: &c.Hardcore, structuresID: &c.Structures, flightID: &c.Flight, forceID: &c.Force} {
 		*p = msg(id, 0xf0, 0, 0) == 1
 	}
 	if c.Sim > c.View {
@@ -275,7 +276,7 @@ func buttonsState(s string) {
 	enable(backupID, idle && !fresh)
 	enable(nameID, idle && fresh)
 	locked := !fresh && exists(filepath.Join(dirFor(selected), "world", "level.dat"))
-	for _, id := range []int{terrainID, seedID, offlineID, structuresID} {
+	for _, id := range []int{terrainID, seedID, structuresID} {
 		enable(id, idle && !locked)
 	}
 	for _, id := range []int{stopID, commandID, sendID} {
@@ -337,6 +338,11 @@ func saveProfile() error {
 	c, e := readProfile()
 	if e != nil {
 		return e
+	}
+	if !fresh && selected.Offline != c.Offline && exists(filepath.Join(dirFor(c), "world", "level.dat")) {
+		if dialog(win, "Change player identities?", "Changing Java verification can give players different IDs. Inventory, progress and permissions may appear missing. Back up first. Offline names can be impersonated.\n\nSave this change?", 0x134) != 6 {
+			return fmt.Errorf("account mode unchanged. Use Back up server to save a copy first")
+		}
 	}
 	if e = submit(Request{Action: "save", Config: c, New: fresh}); e != nil {
 		return e
