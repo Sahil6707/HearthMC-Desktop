@@ -1,21 +1,28 @@
 # Hearth for Windows
 
-Host a Minecraft world from your own PC. Use the local dashboard to choose a seed, set difficulty, adjust memory, back up worlds and share join details. Only the host needs Hearth. Friends join through Minecraft.
+Host a Minecraft world from your own PC. Use the console or optional local dashboard to choose a seed, set difficulty, adjust memory, back up worlds and share join details. Only the host needs Hearth. Friends join through Minecraft.
 
-**[Download Hearth.exe for Windows x64](https://github.com/Sahil6707/HearthMC-Desktop/releases/download/v0.1.0/Hearth.exe)** · [Release notes and SHA-256 checksum](https://github.com/Sahil6707/HearthMC-Desktop/releases/tag/v0.1.0) · [MIT license](LICENSE)
+**[Download Hearth.exe for Windows x64](https://github.com/Sahil6707/HearthMC-Desktop/releases/download/v0.1.1/Hearth.exe)** · [Release notes and SHA-256 checksum](https://github.com/Sahil6707/HearthMC-Desktop/releases/tag/v0.1.1) · [MIT license](LICENSE)
+
+> **Startup change** • Use v0.1.1 instead of v0.1.0. A Windows display timeout was reported during setup on v0.1.0. Its cause is unknown. The new default path avoids the browser entirely. Do not try to reproduce a freeze.
 
 ## Download and start
 
-1. Open [Releases](https://github.com/Sahil6707/HearthMC-Desktop/releases) and expand **Assets** under **Hearth v0.1.0**. Pick **Hearth.exe**. The source archives are for developers.
+1. Open [Releases](https://github.com/Sahil6707/HearthMC-Desktop/releases) and expand **Assets** under **Hearth v0.1.1**. Pick **Hearth.exe**. The source archives are for developers.
 2. This preview is unsigned. To check your download, run `Get-FileHash .\Hearth.exe -Algorithm SHA256` in PowerShell from your download folder and compare it with **SHA256SUMS.txt** from the same release. If the hashes differ, stop.
-3. Double-click **Hearth.exe**. Keep the console open. Your dashboard should open at [127.0.0.1:43859](http://127.0.0.1:43859). This address is for the host only.
+3. Close older copies and double-click **Hearth.exe**. The terminal is the main interface. Nothing starts hosting automatically. Keep it open.
 
 ## Create your first world
 
-1. Choose a name and the 16 GB laptop preset. The default is 4 GB of Java heap, four JVM-visible processors, view 8 and simulation 5. Other Java and game memory is additional. Try Light for busy worlds. Try 3–4 GB for your game client. Reduce player count and avoid simultaneous fast exploration if TPS drops.
-2. Use verified Java accounts and enable the whitelist for private games. Review the Minecraft EULA before accepting it. Save & start fetches Temurin Java 21, Paper and plugins on demand. Paper also fetches its game files. Internet is needed during setup. Wait for Online and inspect the console for plugin errors.
-3. Add Java friends with whitelist add ExactName in the console. For Bedrock use floodgate's fwhitelist add Gamertag if available. Use list to check players. Join locally with localhost:25565. Friends on the same private network use the host LAN IP with TCP 25565 for Java or UDP 19132 for Bedrock. Pick the adapter connected to your friends if several addresses appear. Guest or hostel Wi-Fi may isolate devices. For remote friends use a private VPN with separate verified membership and the host VPN IP. The app does not create a tunnel, edit firewall rules or forward ports.
-4. Click Stop safely and wait for Stopped before backing up, switching worlds, exiting or shutting down. Closing the browser alone does not stop Hearth. Never close the console while a world is running.
+1. Type **N** and press Enter. Name the world. To reopen an existing world, enter its number instead. Use **E** to edit, then press Enter to keep each setting you want. **S** saves without starting Java. New profiles use 3 GiB maximum heap, four slots, view 6 and simulation 4.
+2. Connect the charger and choose **R**. Hearth checks before setup and again before Java starts. It blocks a start if Windows reports battery use or available RAM is below the heap plus 2 GiB. Other programs, the game and Java overhead can still use more memory. No power settings change. Keep verified accounts enabled. Enable the whitelist for private games.
+3. Review the [Minecraft EULA](https://www.minecraft.net/eula). If you agree, type **AGREE**. First startup downloads Temurin Java 21, Paper and plugins. Wait for Paper's **Done** message and check for plugin errors.
+4. Add Java friends with whitelist add ExactName in the console. For Bedrock use floodgate's fwhitelist add Gamertag if available. Use list to check players. Join locally with localhost:25565. Friends on the same private network use the host LAN IP with TCP 25565 for Java or UDP 19132 for Bedrock. Pick the adapter connected to your friends if several addresses appear. Guest or hostel Wi-Fi may isolate devices. For remote friends use a private VPN with separate verified membership and the host VPN IP. The app does not create a tunnel, edit firewall rules or forward ports.
+5. Enter **stop** and wait for **Stopped**. Use **B** for a backup, Enter to return to the world list and **Q** to exit. Never close the console while a world is running.
+
+## Optional web controls
+
+Choose **W** from the initial menu only if you want the dashboard. Manually open the printed loopback URL on the host PC. Use **Refresh** for changes made in another window. The panel skips automatic refreshes while stopped or hidden. Click **Stop safely** and wait for **Stopped** before choosing **Exit app**. Closing a tab alone leaves the server running.
 
 ## Compatibility and data
 

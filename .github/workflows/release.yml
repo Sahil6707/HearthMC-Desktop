@@ -5,25 +5,46 @@ on:
     paths: [VERSION]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25.x'
           cache: false
-      - run: go test ./...
-      - run: GOOS=windows GOARCH=amd64 go build -trimpath -buildvcs=false -ldflags="-s -w" -o Hearth.exe .
+      - run: go build -trimpath -buildvcs=false -ldflags="-s -w" -o Hearth.exe .
+      - name: Test Windows APIs and launch the packaged terminal without starting Java
+        shell: pwsh
+        run: |
+          $env:HEARTH_TEST_EXE = (Resolve-Path .\Hearth.exe).Path
+          go test -v -timeout 90s ./...
       - run: sha256sum Hearth.exe > SHA256SUMS.txt
+        shell: bash
       - uses: actions/upload-artifact@v4
         with:
           name: Hearth-Windows
           path: |
             Hearth.exe
             SHA256SUMS.txt
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: Hearth-Windows
+      - run: sha256sum -c SHA256SUMS.txt
       - name: Publish Windows preview
         env:
           GH_TOKEN: ${{ github.token }}

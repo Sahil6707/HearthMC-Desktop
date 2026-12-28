@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1140px;background:#101616;color:#edf1e9;font:15px/1.5 system-ui;padding:26px}header,nav,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{margin-bottom:26px}header b{font-size:23px;letter-spacing:-1px;margin-right:auto}button,input,select{font:inherit;border:1px solid #354441;border-radius:9px;background:#111a19;color:inherit;padding:10px 13px;min-width:0}button{background:#263632;font-weight:600;cursor:pointer}button:hover{border-color:#99dfbc}button:disabled{opacity:.48;cursor:default}input,select{width:100%;margin-top:5px}input[type=checkbox]{accent-color:#a0e9bc;width:17px;height:17px;vertical-align:middle;margin:0 8px 2px 0}label,small,p{color:#b3c5be;font-size:14px}label{display:block}input,select{color:#fff}h1,h2,p{margin:0 0 12px}h1{font-size:32px;letter-spacing:-1px}h2{font-size:17px}section,aside{background:#192221;border:1px solid #2c3936;padding:22px;border-radius:16px;margin-bottom:15px}main{display:grid;grid-template-columns:1.45fr 1fr;gap:18px}main>*{min-width:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}nav{margin-bottom:20px}nav select{width:auto;flex:1;margin:0}.primary{background:#afedb6;color:#13251b;border-color:transparent}strong,a{color:#acecbb}#status{color:#bdf9cc;background:#223b31;padding:6px 12px;border-radius:20px}pre{height:263px;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;background:#0e1515;padding:13px;color:#c5ddcf;font:12px/1.6 monospace;border-radius:10px}#hero{background:#203e37;position:relative;overflow:hidden}#hero svg{position:absolute;right:0;bottom:0;width:40%;opacity:.7}#hero>*:not(svg){position:relative}#hero small{letter-spacing:2px;font-weight:bold;color:#a5d7c0}#warn,#notice{color:#ffc592}#notice{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#352c20;padding:12px 18px;border-radius:9px;z-index:3}#notice:empty{display:none}#cmd{flex:1;margin:0}#join{white-space:pre-wrap;overflow-wrap:anywhere}details{margin-top:15px;color:#b3c5be}summary{cursor:pointer}fieldset{border:none;padding:0;margin:0;min-width:0}#launch{margin-top:16px;width:100%;padding:14px}#stop{color:#ffb99b}button{font-size:14px}@media(max-width:780px){main{display:block}body{padding:13px}.grid{grid-template-columns:1fr}#hero svg{opacity:.3}}
 </style>
-<header><b><span style="color:#ffb378">◈</span> Hearth</b><span id=status>Connecting</span><button onclick="api('folder')">Open files</button><button id=quit onclick="api('quit')">Exit app</button></header>
+<header><b><span style="color:#ffb378">◈</span> Hearth</b><button onclick="api('status')">Refresh</button><span id=status>Connecting</span><button onclick="api('folder')">Open files</button><button id=quit onclick="api('quit')">Exit app</button></header>
 <section id=hero><svg viewBox="0 0 260 100" aria-hidden=true><path fill="#ffc082" d="M160 12h34v34h-34z"/><path fill="#528670" d="M0 100V86h30V72h24V58h15V44h19V30h23v14h16v14h24v14h25V58h24V43h20V30h20V16h20v84z"/><path fill="#122b26" d="M0 100V92h100V82h26V69h30V57h30V45h8V34h7v11h7v12h-8v8h25V54h8V42h8v12h8v11h-7v8h18v27z"/></svg><small>PAPER 1.21.11 &nbsp; / &nbsp; LOCAL HOST</small><h1 id=title>New world</h1><p id=summary>Host from your laptop</p></section>
 <nav><select id=profiles aria-label="Saved worlds"></select><button id=new>+ New world</button><button id=backup>Back up</button></nav>
 <main><div><form id=settings><fieldset id=fields>
@@ -10,7 +10,7 @@
 <section><h2>Performance</h2><div class=row style="margin-bottom:14px"><button type=button onclick="preset(3,6,4)">Light</button><button type=button onclick="preset(4,8,5)">16 GB laptop</button><button type=button onclick="preset(6,12,7)">High detail</button></div><div class=grid id=perf></div></section>
 <section><h2>Multiplayer</h2><div class=grid id=multi></div><p id=warn hidden style="margin-top:14px">Offline Java accepts unverified names, including operator names. Only use on an isolated, trusted network. Never expose this mode to the internet.</p></section>
 <button id=save>Save settings</button></fieldset></form></div>
-<div><aside><h2>Server controls</h2><label><input type=checkbox id=eula>I accept the <a target=_blank rel=noopener href="https://www.minecraft.net/eula">Minecraft EULA</a> for this server.</label><label id=risk hidden style="margin-top:10px"><input type=checkbox id=ack>I understand the offline impersonation risk.</label><button class=primary id=launch>Save & start server</button><button id=stop style="width:100%;margin-top:10px">Stop safely</button><p style="margin:10px 0 0">Keep the host laptop awake. The first launch downloads Java and server files.</p></aside>
+<div><aside><h2>Server controls</h2><label><input type=checkbox id=eula>I accept the <a target=_blank rel=noopener href="https://www.minecraft.net/eula">Minecraft EULA</a> for this server.</label><label id=risk hidden style="margin-top:10px"><input type=checkbox id=ack>I understand the offline impersonation risk.</label><button class=primary id=launch>Save & start server</button><button id=stop style="width:100%;margin-top:10px">Stop safely</button><p style="margin:10px 0 0">Plug in before hosting. Keep the host awake. The first launch downloads Java and server files.</p></aside>
 <aside><h2>Invite friends</h2><p id=join></p><button id=copy>Copy LAN details</button><details><summary>Playing over the internet?</summary>Use verified accounts and a private VPN shared with your friends. Give them your VPN address with the ports above. A home LAN address only works locally. Allow Java on the trusted network in Windows Firewall. Never share dashboard access.</details></aside>
 <aside><h2>Live console</h2><pre id=log>Ready to create a world.</pre><form class=row id=send><input id=cmd placeholder="Enter command" aria-label="Console command"><button>Send</button></form><div class=row style="margin-top:12px"><button onclick="command('list')">Players</button><button onclick="command('tps')">TPS</button><button onclick="command('save-all')">Save world</button></div><details><summary>Useful commands</summary>whitelist add PlayerName<br>whitelist remove PlayerName<br>time set day<br>weather clear<br>gamerule minecraft:keep_inventory true<br>geyser list</details></aside></div></main>
 <div id=notice role=alert></div>
@@ -26,7 +26,7 @@ $(group).append(l)}
 const world=(...a)=>field('world',...a),multi=(...a)=>field('multi',...a)
 world('Name','World name','Pine Ridge');$('Name').maxLength=32;$('Name').required=true
 world('Seed','Seed (blank for random)','');world('Mode','Game mode','survival','survival creative adventure spectator');world('Difficulty','Difficulty','normal','peaceful easy normal hard');world('Terrain','Terrain','normal','normal flat large_biomes amplified');world('Spawn','Spawn protection',0,[0,128]);world('Structures','Generate structures',true);world('Hardcore','Hardcore',false);world('Force','Force game mode on join',false);world('Pvp','Player combat',true)
-for(let a of [['Ram','Max Java heap (GB)',4,2,12],['Players','Player limit',8,1,100],['View','View distance',8,3,24],['Sim','Simulation distance',5,3,24]])field('perf',...a.slice(0,3),a.slice(3))
+for(let a of [['Ram','Max Java heap (GB)',3,2,12],['Players','Player limit',4,1,100],['View','View distance',6,3,24],['Sim','Simulation distance',4,3,24]])field('perf',...a.slice(0,3),a.slice(3))
 multi('Motd','Server message','Welcome to Hearth');multi('Port','Java TCP port',25565,[1024,65535]);multi('Mobile','Bedrock cross-play',true);multi('Whitelist','Whitelist only',false);multi('Flight','Allow flight',false);multi('Offline','Offline Java / TLauncher',false)
 let fresh=true,data,init=false,timer,closed=false,busy=false
 function note(t){$('notice').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',6000)}
@@ -41,22 +41,27 @@ $('stop').disabled=!['Online','Starting'].includes(data.state)
 $('join').textContent='This PC  →  localhost:'+c.Port+'\n'+(data.ips.map(ip=>'Java  →  '+ip+':'+c.Port+(c.Mobile?'\nBedrock  →  '+ip+'  ·  UDP 19132':'')).join('\n')||'No private LAN address found.')
 }
 async function api(Action,Command=''){
-if(closed||busy&&Action==='status')return
-if(Action!=='status')busy=true
+if(closed||busy)return
+busy=true
 try{
 let res=await fetch('/api',{method:'POST',headers:{'X-Hearth':'__TOKEN__'},body:JSON.stringify({Action,Command,New:fresh,Config:config(),Eula:$('eula').checked,Acknowledge:$('ack').checked})})
 if(!res.ok)throw Error(await res.text())
-let d=await res.json();if(Action==='status'&&busy)return;data=d
+let d=await res.json();data=d
 if(Action==='quit'){closed=true;$('status').textContent='Exited';note('Hearth closed. You can close this tab.');return}
 if(!init||['save','start'].includes(Action)){
 $('profiles').replaceChildren(new Option('Create a world',''),...d.profiles.map(c=>new Option(c.Name,c.Name)))
 if(!init)load(d.profiles.find(c=>c.Name===d.active)||d.profiles[0]);else{fresh=false;$('Name').readOnly=true;$('profiles').value=$('Name').value;note('Settings saved')};init=true}
 let s=d.logs.join('\n');if(s&&$('log').textContent!==s){$('log').textContent=s;$('log').scrollTop=$('log').scrollHeight}draw()
-}catch(e){note(e.message)}finally{if(Action!=='status')busy=false}}
+}catch(e){note(e.message)}finally{busy=false}}
 $('settings').oninput=draw;$('settings').onsubmit=e=>{e.preventDefault();api('save')}
 $('profiles').onchange=e=>load(data.profiles.find(c=>c.Name===e.target.value));$('new').onclick=()=>{load();$('Name').select()}
 $('launch').onclick=()=>{if($('settings').reportValidity())api('start')};$('stop').onclick=()=>api('stop');$('backup').onclick=()=>api('backup')
 function command(s){api('command',s)}$('send').onsubmit=e=>{e.preventDefault();command($('cmd').value);$('cmd').value=''}
 $('copy').onclick=async()=>{await navigator.clipboard.writeText($('join').textContent.split('\n').slice(1).join('\n'));note('LAN details copied')}
-load();api('status');setInterval(()=>api('status'),1600)
+load();api('status')
+function refresh(){
+ if(!closed&&!document.hidden&&!busy&&data&&data.state!=='Stopped')api('poll')
+}
+document.addEventListener('visibilitychange',refresh)
+setInterval(refresh,5000)
 </script></html>

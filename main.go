@@ -14,7 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
+
 	"strings"
 	"sync"
 	"time"
@@ -38,8 +38,18 @@ var lines = []string{}
 func exists(p string) bool { _, e := os.Stat(p); return e == nil }
 func say(s string)         { mu.Lock(); defer mu.Unlock(); logline(s) }
 func logline(s string) {
+	if len(s) > 1024 {
+		s = strings.Clone(s[:1024]) + "..."
+	}
+	s = strings.Map(func(r rune) rune {
+		if r < 32 || r >= 127 && r <= 159 {
+			return -1
+		}
+		return r
+	}, s)
+	fmt.Println(s)
 	lines = append(lines, s)
-	if len(lines) > 200 {
+	if len(lines) > 100 {
 		lines = lines[1:]
 	}
 }
@@ -156,7 +166,7 @@ func run(c Config) error {
 	if e = write(filepath.Join(dir, "eula.txt"), []byte("eula=true\n")); e != nil {
 		return e
 	}
-	cmd := exec.Command(j, "-Xms1G", fmt.Sprintf("-Xmx%dG", c.Ram), "-XX:+UseG1GC", "-XX:ActiveProcessorCount=4", "-jar", "paper.jar", "--nogui")
+	cmd := exec.Command(j, "-Xms512M", fmt.Sprintf("-Xmx%dG", c.Ram), "-XX:+UseG1GC", "-XX:ActiveProcessorCount=3", "-Djava.awt.headless=true", "-jar", "paper.jar", "--nogui")
 	cmd.Dir = dir
 	in, e := cmd.StdinPipe()
 	if e != nil {
@@ -167,6 +177,9 @@ func run(c Config) error {
 		return e
 	}
 	cmd.Stderr = cmd.Stdout
+	if e = preflight(c); e != nil {
+		return e
+	}
 	if e = cmd.Start(); e != nil {
 		return e
 	}
@@ -202,6 +215,7 @@ func start(c Config, action string) {
 	if e != nil {
 		logline("Error: " + e.Error())
 	}
+	logline("Stopped.")
 	state = "Stopped"
 	active = ""
 	console = nil
@@ -259,6 +273,11 @@ func handle(q Request) error {
 	if q.Action == "start" && (!q.Eula || c.Offline && !q.Acknowledge) {
 		return fmt.Errorf("review the EULA and offline warning")
 	}
+	if q.Action == "start" {
+		if e := preflight(c); e != nil {
+			return e
+		}
+	}
 	if q.New && exists(d) {
 		return fmt.Errorf("choose a different name, this world exists")
 	}
@@ -296,6 +315,16 @@ func main() {
 	if e = os.MkdirAll(root, 0700); e != nil {
 		panic(e)
 	}
+	unlock, err := lockManager()
+	if err != nil {
+		fmt.Println(err)
+		bufio.NewScanner(os.Stdin).Scan()
+		return
+	}
+	defer unlock()
+	if !menu(os.Stdin, os.Stdout) {
+		return
+	}
 	l, e := net.Listen("tcp4", "127.0.0.1:43859")
 	url := "http://127.0.0.1:43859/"
 	if e != nil {
@@ -303,14 +332,7 @@ func main() {
 		return
 	}
 	token := rand.Text()
-	ips := []string{}
-	aa, _ := net.InterfaceAddrs()
-	for _, a := range aa {
-		ip, _, _ := net.ParseCIDR(a.String())
-		if ip.To4() != nil && ip.IsPrivate() {
-			ips = append(ips, ip.String())
-		}
-	}
+	ips := lanIPs()
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Frame-Options", "DENY")
@@ -334,19 +356,22 @@ func main() {
 			return
 		}
 		mu.Lock()
-		defer mu.Unlock()
-		if q.Action != "status" {
+		if q.Action != "status" && q.Action != "poll" {
 			if err := handle(q); err != nil {
+				mu.Unlock()
 				http.Error(w, err.Error(), 400)
 				return
 			}
 		}
+		snapshot := map[string]any{"state": state, "active": active, "logs": append([]string{}, lines...), "ips": ips}
+		if q.Action != "poll" {
+			snapshot["profiles"] = profiles()
+		}
+		mu.Unlock()
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]any{"state": state, "active": active, "logs": lines, "profiles": profiles(), "ips": ips, "root": root})
+		json.NewEncoder(w).Encode(snapshot)
 	})
-	fmt.Println("Hearth • Keep this window open. Stop the game server in the dashboard before exiting.", url)
-	if runtime.GOOS == "windows" {
-		exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url).Start()
-	}
-	http.Serve(l, nil)
+	fmt.Println("Optional dashboard: open this URL manually. Keep this window open.", url)
+	server := &http.Server{ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: 30 * time.Second}
+	fmt.Println(server.Serve(l))
 }

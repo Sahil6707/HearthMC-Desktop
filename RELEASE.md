@@ -1,10 +1,13 @@
-Download **Hearth.exe** under **Assets** for Windows x64. Only the host needs the app. The source archives are for developers.
+**Windows x64 preview • Terminal startup**
 
-1. Compare the SHA-256 hash with SHA256SUMS.txt. This preview is unsigned.
-2. Run Hearth.exe and leave its console open. Choose your world settings in the dashboard.
-3. Read the Minecraft EULA. If you agree, accept it and click **Save & start server**. Java and server files download on first use.
-4. Wait for **Online** and join with `localhost:25565`. Share the LAN details with friends on your private network.
+Use **Hearth.exe** under Assets. Check its SHA-256 against SHA256SUMS.txt. Close previous versions first. Existing profiles stay in place.
 
-[Read the setup and troubleshooting guide](https://github.com/Sahil6707/HearthMC-Desktop#readme)
+* Launching Hearth opens a console menu. No browser opens and no dashboard listens unless you explicitly select W and visit its address.
+* Choose **N** to create a world, **E** to edit, **S** to save, and **R** to review the EULA and start. Enter **stop** to shut down.
+* New worlds default to 3 GiB maximum Java heap, 4 players, view 6 and simulation 4. Saved profiles retain their settings.
+* Hosting waits for AC power if Windows reports battery operation. The free RAM check reserves 2 GiB beyond the selected heap. This is a startup check, not a hard system memory limit.
+* The optional dashboard skips idle and hidden-tab polling. Its log history and request overlap are limited.
 
-Paper 1.21.11 with optional Bedrock integration. Windows gameplay and cross-play remain unverified. No automatic internet tunnel. Use verified accounts. Offline mode allows impersonation and must stay isolated.
+A display timeout was reported during setup on v0.1.0. The cause is unknown. This release reduces startup work and does not repair a graphics driver. If your system experienced a freeze, do not try to reproduce it.
+
+[Setup and backup guide](https://github.com/Sahil6707/HearthMC-Desktop#readme) • Unsigned preview. Real gameplay and mobile cross-play remain unverified.
