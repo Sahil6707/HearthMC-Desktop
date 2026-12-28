@@ -1,0 +1,8 @@
+/hearth
+*.exe
+*.zip
+*.jar
+*.log
+world-*/
+*.pem
+.env
