@@ -2,7 +2,11 @@
 
 Create a Minecraft server from a Windows app. Set up the world, click **Start server**, and pick it from **Saved servers** next time. Only the host needs Hearth. Friends join through Minecraft.
 
-**[Download Hearth.exe for Windows x64](https://github.com/Sahil6707/HearthMC-Desktop/releases/download/v0.2.0/Hearth.exe)** · [Release notes and checksum](https://github.com/Sahil6707/HearthMC-Desktop/releases/tag/v0.2.0) · [MIT license](LICENSE)
+**[Download Hearth.exe for Windows x64](https://github.com/Sahil6707/HearthMC-Desktop/releases/download/v0.2.1/Hearth.exe)** · [Release notes and checksum](https://github.com/Sahil6707/HearthMC-Desktop/releases/tag/v0.2.1) · [MIT license](LICENSE)
+
+**Upgrading from v0.2.0?** Close the old app before opening v0.2.1. The blank buttons are fixed. Saved profiles stay in place. Settings you never saved will need to be entered again.
+
+![Windows test capture with the New server, Save settings and Start server buttons visible](https://github.com/Sahil6707/HearthMC-Desktop/releases/download/v0.2.1/Hearth-preview.png)
 
 ## Your first server
 
