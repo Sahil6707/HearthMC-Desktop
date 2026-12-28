@@ -20,8 +20,6 @@ var panels = map[int]int{}
 var fonts = map[int]uintptr{}
 var brushes = map[uintptr]uintptr{}
 var palette = map[uintptr][2]uintptr{}
-var buttons = map[uintptr]string{}
-var primary uintptr = 0x624410
 
 const white = 0xffffff
 const dark = 0x372719
@@ -85,56 +83,7 @@ func font(size int) uintptr {
 }
 
 type rect struct{ L, T, R, B int32 }
-type item struct {
-	Kind, ID, Action, State uint32
-	H, DC                   uintptr
-	R                       rect
-	Data                    uintptr
-}
 
-func drawButton(it *item) uintptr {
-	bg, fg := uintptr(0xe8efeb), uintptr(dark)
-	id := int(it.ID)
-	if id == startID || id == stopID {
-		bg = primary
-		fg = white
-	}
-	if id == stopID {
-		bg = 0x3657a7
-	}
-	if id == tabWorld+tab {
-		bg = dark
-		fg = mint
-	}
-	if it.State&1 != 0 {
-		bg = 0x75613a
-		fg = white
-	}
-	if it.State&4 != 0 {
-		bg = 0xf2f4f2
-		fg = 0xa09991
-	}
-	call("FillRect", it.DC, ptr(&it.R), brush(bg))
-	old := g("SelectObject", it.DC, font(-15))
-	g("SetBkMode", it.DC, 1)
-	g("SetTextColor", it.DC, fg)
-	p := u(buttons[it.H])
-	call("DrawTextW", it.DC, ptr(p), 0xffffffff, ptr(&it.R), 0x825)
-	runtime.KeepAlive(p)
-	g("SelectObject", it.DC, old)
-	if it.State&16 != 0 {
-		r := it.R
-		var pin runtime.Pinner
-		pin.Pin(&r)
-		defer pin.Unpin()
-		r.L += 3
-		r.T += 3
-		r.R -= 3
-		r.B -= 3
-		call("DrawFocusRect", it.DC, ptr(&r))
-	}
-	return 1
-}
 func control(id int, class, label string, style uintptr, x, y, w, h, size, page int) uintptr {
 	a, b := u(class), u(label)
 	ex := uintptr(0)
@@ -163,8 +112,8 @@ func label(page, x, y, w, h, size int, s string, fg, bg uintptr) int {
 	return nextLabel
 }
 func button(id, page, x, y, w, h int, s string) {
-	hw := control(id, "BUTTON", s, 0x1000b, x, y, w, h, -15, page)
-	buttons[hw] = s
+	// Let Windows paint the caption, focus ring, keyboard cues and disabled state.
+	control(id, "BUTTON", s, 0x10000, x, y, w, h, -15, page)
 }
 
 type wc struct {
@@ -206,10 +155,6 @@ func windowProc(h, m, w, l uintptr) uintptr {
 			g("SetBkColor", w, colors[1])
 			return brush(colors[1])
 		}
-	case 0x2b:
-		if w != 0 {
-			return drawButton((*item)(unsafe.Pointer(l)))
-		}
 	case 0x111:
 		if ready {
 			action(int(w&65535), int(w>>16))
@@ -250,7 +195,7 @@ func desktop() {
 	pin.Pin(&r)
 	call("AdjustWindowRect", ptr(&r), style, 0)
 	width, height := uintptr(r.R-r.L), uintptr(r.B-r.T)
-	title := u("Hearth  •  Minecraft Server Manager")
+	title := u("Hearth  0.2.1  •  Minecraft Server Manager")
 	win = call("CreateWindowExW", 0, ptr(cls), ptr(title), style, 0x80000000, 0, width, height, 0, 0, instance, 0)
 	runtime.KeepAlive(cls)
 	runtime.KeepAlive(title)

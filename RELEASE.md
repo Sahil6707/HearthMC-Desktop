@@ -1,11 +1,11 @@
-**Windows x64 • Native desktop preview**
+**Hearth v0.2.1 • Windows x64 button fix**
 
-Download **Hearth.exe** from Assets. This preview is unsigned. Verify it against SHA256SUMS.txt. Close older builds before launching.
+Replace v0.2.0 with **Hearth.exe** from Assets. Check SHA256SUMS.txt before opening the unsigned preview. Close the old app first. Your saved servers remain in %APPDATA%\\HearthMC.
 
-1. Choose your world settings and click **Start server**. Read the [Minecraft EULA](https://www.minecraft.net/eula) before accepting it.
-2. Hearth saves server settings locally. Use **Save settings** if you want to finish later. **Open storage** shows your files.
-3. When **Online**, open **Connection & logs** for LAN addresses. Click **Stop safely** before exiting.
+- Standard Windows buttons replace the broken custom drawing code. New server, all three tabs, backup, storage, Save settings, Stop safely and Start server have visible labels.
+- The release test now checks button pixels, saving, backup and reopening settings. It exercises start and stop through a simulated server.
+- A separate Windows test downloads Java and the managed files and checks that Paper reaches its license prompt. No multiplayer session was tested.
 
-The native app replaces the terminal and browser dashboard. Existing profiles stay in place. Power and memory checks still apply. The Windows tests cover profile persistence and simulated start and stop. Real gameplay, laptop graphics stability and cross-play remain unverified.
+Pick your settings and click **Start server**. Leave Offline Java off outside an isolated trusted LAN. If startup fails, check **Connection & logs** for the error.
 
-[Full guide](https://github.com/Sahil6707/HearthMC-Desktop#readme)
+[Setup guide](https://github.com/Sahil6707/HearthMC-Desktop#readme)

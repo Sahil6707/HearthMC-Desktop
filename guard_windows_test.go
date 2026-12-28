@@ -140,6 +140,13 @@ func TestWindowsPreview(t *testing.T) {
 		if phase == 0 {
 			fill(nameID, "Alpine")
 			fill(seedID, "13579")
+			if read(startID) != "Start server" || read(saveID) != "Save settings" {
+				t.Fatal("missing action captions")
+			}
+			verifyButtons(t, window, "Hearth-preview.png", newID, tabWorld, tabOptions, tabLive, startID, saveID, stopID, backupID, folderID)
+			click(tabLive)
+			verifyButtons(t, window, "", sendID, copyID)
+			click(tabWorld)
 			click(tabOptions)
 			if call("IsWindowVisible", child(ramID)) == 0 {
 				t.Fatal("advanced tab unavailable")
@@ -150,6 +157,11 @@ func TestWindowsPreview(t *testing.T) {
 			if !exists(filepath.Join(root, "world-alpine", "profile.json")) {
 				t.Fatal("no profile saved")
 			}
+			click(backupID)
+			waitUntil(t, "backup did not finish", func() bool {
+				z, _ := filepath.Glob(filepath.Join(root, "world-alpine-*.zip"))
+				return len(z) == 1 && call("IsWindowEnabled", child(newID)) != 0
+			})
 			click(newID)
 			fill(nameID, "Bay")
 			click(saveID)
@@ -176,6 +188,7 @@ func TestWindowsPreview(t *testing.T) {
 			if profiles()[0].Players != 7 {
 				t.Fatal("Start failed to persist settings")
 			}
+			verifyButtons(t, window, "", stopID, sendID)
 			click(stopID)
 			waitUntil(t, "stub failed to shut down", func() bool {
 				return strings.Contains(read(logID), "Saving chunks") && call("IsWindowEnabled", child(startID)) != 0

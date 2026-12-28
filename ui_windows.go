@@ -153,14 +153,21 @@ func newProfile() {
 func show(n int) {
 	tab = n
 	for id, p := range panels {
-		if p < 0 || p == tab {
-			call("ShowWindow", controls[id], 5)
-		} else {
+		if p >= 0 && p != tab {
 			call("ShowWindow", controls[id], 0)
 		}
 	}
+	for id, p := range panels {
+		if p < 0 || p == tab {
+			call("ShowWindow", controls[id], 5)
+		}
+	}
 	for i := tabWorld; i <= tabLive; i++ {
-		call("InvalidateRect", controls[i], 0, 1)
+		style := uintptr(0)
+		if i == tabWorld+tab {
+			style = 1
+		}
+		msg(i, 0xf4, style, 1)
 	}
 	if tab == 2 {
 		addresses()
@@ -199,7 +206,7 @@ func loadProfile(c Config, isNew bool) {
 	dirty = false
 	show(0)
 	buttonsState("Stopped")
-	set(noticeID, "Ready. Choose settings, then click Start server.")
+	set(noticeID, "Choose your settings, then click Start server. Your profile saves automatically.")
 	set(logID, "Server activity will appear here.")
 	set(commandID, "")
 }
@@ -352,7 +359,7 @@ func action(id, code int) {
 	if id >= nameID && id <= forceID {
 		if code == 0x300 || code == 1 || code == 0 && (id >= mobileID && id <= offlineID || id >= hardcoreID) {
 			dirty = true
-			set(noticeID, "Unsaved changes. Start server saves these settings automatically.")
+			set(noticeID, "Unsaved changes. Click Save settings or Start server.")
 		}
 		return
 	}
